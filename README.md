@@ -26,7 +26,19 @@ REACT_APP_MAP_KEY = <Map API Key for mapbox>
 REACT_APP_OSM_URL = <gateway URL for TDEI APIs>
 REACT_APP_ADMIN_EMAIL = <Admin email>
 REACT_APP_TDEI_WORKSPACE_URL = <TDEI Workspace URL>
+# Optional: more Workspaces origins that /register?returnTo= may send users
+# back to, comma separated (e.g. http://localhost:3000 for local Workspaces).
+REACT_APP_WORKSPACES_RETURN_ORIGINS = <origin>,<origin>
 ```
+
+### Sign-up from a Workspaces team invite
+
+TDEI Workspaces sends a signed-out person who scanned a team invite QR to
+`/register?returnTo=<Workspaces /join link>`. Registration stays a plain
+sign-up: the campaign code inside that link is not applied here, only when the
+user clicks Join Team back in Workspaces. The link is remembered for 24 hours,
+and Email Verification and Login offer "Continue to TDEI Workspaces". Only
+`REACT_APP_TDEI_WORKSPACE_URL`'s origin (and any listed above) is accepted.
 
 ## Deployment
 

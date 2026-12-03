@@ -17,6 +17,8 @@ import CustomModal from "../../components/SuccessModal/CustomModal";
 import { buildShareDatasetAuthPath, buildShareDatasetPath, DEFAULT_SHARE_REFERRAL_CODE, SHOW_REFERRALS } from "../../utils";
 import ReferralBanner from "../../components/Referral/ReferralBanner";
 import bannerStyles from "../../components/Referral/ReferralBanner.module.css";
+import WorkspacesReturnBanner from "../../components/Referral/WorkspacesReturnBanner";
+import { rememberWorkspacesReturnTo, safeWorkspacesReturnTo } from "../../utils/workspacesReturn";
 
 const Register = () => {
   const [loading, setLoading] = useState(false);
@@ -53,6 +55,17 @@ const Register = () => {
     ))
     : "";
 
+
+  // From a TDEI Workspaces team invite: where to send the user once their
+  // account is ready. Registration itself stays a plain sign-up.
+  const workspacesReturnTo = useMemo(
+    () => (isShareDatasetFlow ? null : safeWorkspacesReturnTo(searchParams.get("returnTo"))),
+    [isShareDatasetFlow, searchParams]
+  );
+
+  useEffect(() => {
+    if (workspacesReturnTo) rememberWorkspacesReturnTo(workspacesReturnTo);
+  }, [workspacesReturnTo]);
 
   React.useEffect(() => {
     if (SHOW_REFERRALS && rawInvite) {
@@ -168,6 +181,7 @@ const Register = () => {
               actionText:
                 "Your email verification link has been sent. Please verify your email before logging in.",
               email: values.email,
+              ...(workspacesReturnTo ? { workspacesReturnTo } : {}),
             },
             replace: true,
           });
@@ -205,8 +219,14 @@ const Register = () => {
                 {SHOW_REFERRALS && inviteCode && !isShareDatasetFlow && (
                   <ReferralBanner code={inviteCode} context="register" />
                 )}
+                <WorkspacesReturnBanner returnTo={workspacesReturnTo} context="register" />
                 <div className="mb-3">
                   Already have an account?{" "}
+                  {workspacesReturnTo ? (
+                    <a className="tdei-primary-link" href={workspacesReturnTo}>
+                      Sign in
+                    </a>
+                  ) : (
                   <Link
                     className="tdei-primary-link"
                     to={isShareDatasetFlow ? loginPath : (SHOW_REFERRALS && inviteCode ? `/login?code=${encodeURIComponent(inviteCode)}` : "/login")}
@@ -214,6 +234,7 @@ const Register = () => {
                   >
                     Sign in
                   </Link>
+                  )}
                 </div>
                 <Formik
                   initialValues={initialValues}
