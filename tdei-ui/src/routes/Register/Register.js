@@ -205,6 +205,16 @@ const Register = () => {
                 {SHOW_REFERRALS && inviteCode && !isShareDatasetFlow && (
                   <ReferralBanner code={inviteCode} context="register" />
                 )}
+                <div className="mb-3">
+                  Already have an account?{" "}
+                  <Link
+                    className="tdei-primary-link"
+                    to={isShareDatasetFlow ? loginPath : (SHOW_REFERRALS && inviteCode ? `/login?code=${encodeURIComponent(inviteCode)}` : "/login")}
+                    state={location.state}
+                  >
+                    Sign in
+                  </Link>
+                </div>
                 <Formik
                   initialValues={initialValues}
                   onSubmit={handleSubmit}
@@ -374,16 +384,6 @@ const Register = () => {
                       >
                         {loading ? "Creating Account..." : "Create Account"}
                       </Button>
-                      <div className="mt-5">
-                        Already have an account?{" "}
-                        <Link
-                          className="tdei-primary-link"
-                          to={isShareDatasetFlow ? loginPath : (SHOW_REFERRALS && inviteCode ? `/login?code=${encodeURIComponent(inviteCode)}` : "/login")}
-                          state={location.state}
-                        >
-                          Sign in
-                        </Link>
-                      </div>
                     </Form>
                   )}
                 </Formik>
