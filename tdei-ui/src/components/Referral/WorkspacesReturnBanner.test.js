@@ -14,7 +14,7 @@ describe("WorkspacesReturnBanner", () => {
   it("on Register, explains the way back without a Continue button", () => {
     render(<WorkspacesReturnBanner returnTo={INVITE} context="register" />);
 
-    expect(screen.getByText(/you'll go back to TDEI Workspaces/i)).toBeInTheDocument();
+    expect(screen.getByText(/go straight back to TDEI Workspaces/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /continue to tdei workspaces/i })).toBeNull();
   });
 

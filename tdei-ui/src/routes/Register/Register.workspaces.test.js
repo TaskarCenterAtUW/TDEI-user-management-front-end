@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import axios from "axios";
 import Register from "./Register";
+import { goToWorkspaces } from "../../utils/workspacesReturn";
 
 jest.mock("axios", () => ({ __esModule: true, default: { post: jest.fn() } }));
 jest.mock("referral-codes", () => ({}));
@@ -10,9 +11,24 @@ jest.mock("react-redux", () => ({ useDispatch: () => jest.fn() }));
 jest.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 jest.mock("../../components/SuccessModal/CustomModal", () => () => null);
 jest.mock("../../components/ToastMessage/ResponseToast", () => () => null);
-jest.mock("../../components/Referral/ReferralBanner", () => () => <div>referral banner</div>);
+jest.mock("../../components/Referral/ReferralBanner", () => ({ code }) => <div>referral banner {code}</div>);
+jest.mock("../../utils/workspacesReturn", () => ({
+  ...jest.requireActual("../../utils/workspacesReturn"),
+  goToWorkspaces: jest.fn(),
+}));
 
-const INVITE = "https://workspaces-dev.example/join/1726?team=111&code=ALPL-RV8-JCF-CA";
+const CODE = "ALPL-RV8-JCF-CA";
+const INVITE = `https://workspaces-dev.example/join/1726?team=111&code=${CODE}`;
+const FROM_INVITE = `/register?code=${CODE}&returnTo=${encodeURIComponent(INVITE)}`;
+
+function fillAndSubmit() {
+  fireEvent.change(screen.getByLabelText("First Name*"), { target: { value: "Ada" } });
+  fireEvent.change(screen.getByLabelText("Email Id*"), { target: { value: "ada@example.com" } });
+  fireEvent.change(screen.getByLabelText("Password*"), { target: { value: "Passw0rd!" } });
+  fireEvent.change(screen.getByLabelText("Confirm Password*"), { target: { value: "Passw0rd!" } });
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+}
 
 function renderAt(path) {
   return render(
@@ -20,6 +36,7 @@ function renderAt(path) {
       <Routes>
         <Route path="/register" element={<Register />} />
         <Route path="/emailVerify" element={<div>verify page</div>} />
+        <Route path="/invite-instructions" element={<div>instructions page</div>} />
       </Routes>
     </MemoryRouter>
   );
@@ -32,36 +49,44 @@ describe("Register from a Workspaces team invite", () => {
     process.env.REACT_APP_TDEI_WORKSPACE_URL = "https://workspaces-dev.example";
     localStorage.clear();
     axios.post.mockReset();
+    goToWorkspaces.mockReset();
   });
 
   afterAll(() => {
     process.env.REACT_APP_TDEI_WORKSPACE_URL = savedEnv;
   });
 
-  it("shows the Workspaces banner, sends Sign in back to the invite, and remembers it", () => {
-    renderAt(`/register?returnTo=${encodeURIComponent(INVITE)}`);
+  it("shows the referral and Workspaces banners, sends Sign in back to the invite, and remembers it", () => {
+    renderAt(FROM_INVITE);
 
+    expect(screen.getByText(`referral banner ${CODE}`)).toBeInTheDocument();
     expect(screen.getByText(/joining a workspaces team/i)).toBeInTheDocument();
-    expect(screen.queryByText("referral banner")).toBeNull();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", INVITE);
     expect(JSON.parse(localStorage.getItem("workspacesReturnTo")).url).toBe(INVITE);
   });
 
-  it("registers without the campaign code", async () => {
-    axios.post.mockResolvedValue({ data: { data: {} } });
-    renderAt(`/register?returnTo=${encodeURIComponent(INVITE)}`);
+  it("registers with the campaign code, then skips the instructions and goes back to Workspaces", async () => {
+    axios.post.mockResolvedValue({ data: { data: {
+      token: "one-time", instructions_url: "https://example.org/how-to", redirect_url: "https://portal.example/app-link"
+    } } });
+    renderAt(FROM_INVITE);
 
-    fireEvent.change(screen.getByLabelText("First Name*"), { target: { value: "Ada" } });
-    fireEvent.change(screen.getByLabelText("Email Id*"), { target: { value: "ada@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password*"), { target: { value: "Passw0rd!" } });
-    fireEvent.change(screen.getByLabelText("Confirm Password*"), { target: { value: "Passw0rd!" } });
-    fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+    fillAndSubmit();
 
-    await waitFor(() => expect(axios.post).toHaveBeenCalled());
+    await waitFor(() => expect(goToWorkspaces).toHaveBeenCalledWith(INVITE));
     const payload = axios.post.mock.calls[0][1];
-    expect(payload.email).toBe("ada@example.com");
-    expect(payload).not.toHaveProperty("code");
+    expect(payload).toMatchObject({ email: "ada@example.com", code: CODE });
+    expect(screen.queryByText("instructions page")).toBeNull();
+  });
+
+  it("falls back to email verification when the registration isn't a referral one", async () => {
+    axios.post.mockResolvedValue({ data: { data: {} } });
+    renderAt(FROM_INVITE);
+
+    fillAndSubmit();
+
+    expect(await screen.findByText("verify page", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(goToWorkspaces).not.toHaveBeenCalled();
   });
 
   it("ignores a returnTo that isn't Workspaces", () => {

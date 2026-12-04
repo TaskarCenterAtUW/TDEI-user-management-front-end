@@ -18,7 +18,7 @@ import { buildShareDatasetAuthPath, buildShareDatasetPath, DEFAULT_SHARE_REFERRA
 import ReferralBanner from "../../components/Referral/ReferralBanner";
 import bannerStyles from "../../components/Referral/ReferralBanner.module.css";
 import WorkspacesReturnBanner from "../../components/Referral/WorkspacesReturnBanner";
-import { rememberWorkspacesReturnTo, safeWorkspacesReturnTo } from "../../utils/workspacesReturn";
+import { goToWorkspaces, rememberWorkspacesReturnTo, safeWorkspacesReturnTo } from "../../utils/workspacesReturn";
 
 const Register = () => {
   const [loading, setLoading] = useState(false);
@@ -149,6 +149,13 @@ const Register = () => {
 
       // Branch based on presence of instructions_url
       const hasInviteFlow = SHOW_REFERRALS && (instructionsUrl || oneTimeToken);
+      if (hasInviteFlow && workspacesReturnTo) {
+        // From a Workspaces team invite: skip the campaign's instructions and
+        // redirect, and go back to the invite to sign in and join the team.
+        sessionStorage.removeItem("referralCode");
+        goToWorkspaces(workspacesReturnTo);
+        return;
+      }
       if (hasInviteFlow) {
         // persist in sessionStorage as a fallback in case user refreshes page
         sessionStorage.setItem(

@@ -1,9 +1,12 @@
 // Return link for people who arrive from a TDEI Workspaces team invite QR
-// without an account. Workspaces opens /register?returnTo=<its /join link>.
-// The campaign code rides inside that link: registration here does NOT use it
-// (no ?code=), so the code is redeemed only when the user clicks Join Team back
-// in Workspaces. After registering and verifying their email, the user is
-// offered "Continue to TDEI Workspaces".
+// without an account. Workspaces opens
+//   /register?code=<campaign code>&returnTo=<its /join link>
+// The code makes it a referral registration (no email verification; the new
+// account joins the campaign's project group). Because returnTo is set, the
+// usual invite-instructions page and campaign redirect are skipped and the
+// user goes straight back to Workspaces to sign in and join the team.
+// If registration falls back to the email-verification flow, Email
+// Verification and Login offer "Continue to TDEI Workspaces" instead.
 //
 // The link is kept in localStorage, not sessionStorage, because email
 // verification often finishes in another tab. Only Workspaces origins are
@@ -79,4 +82,10 @@ export function clearWorkspacesReturnTo() {
   } catch {
     // ignore
   }
+}
+
+// Leaves the portal for the Workspaces invite. A function so tests can stub it.
+export function goToWorkspaces(url) {
+  clearWorkspacesReturnTo();
+  window.location.replace(url);
 }

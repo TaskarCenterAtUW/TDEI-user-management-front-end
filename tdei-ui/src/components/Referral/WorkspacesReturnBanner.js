@@ -8,7 +8,7 @@ export default function WorkspacesReturnBanner({ returnTo, context = "register" 
   if (!returnTo) return null;
 
   const message = {
-    register: "After you create your account and verify your email, you'll go back to TDEI Workspaces to join the team you were invited to.",
+    register: "After you create your account, you'll go straight back to TDEI Workspaces to sign in and join the team you were invited to.",
     verify: "Once you've verified your email, continue to TDEI Workspaces and sign in to join the team you were invited to.",
     login: "Your account is ready? Continue to TDEI Workspaces and sign in to join the team you were invited to.",
   }[context];
