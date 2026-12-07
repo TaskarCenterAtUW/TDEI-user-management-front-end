@@ -1,23 +1,22 @@
-// Return link for people who arrive from a TDEI Workspaces team invite QR
-// without an account. Workspaces opens
-//   /register?code=<campaign code>&returnTo=<its /join link>
-// The code makes it a referral registration (no email verification; the new
-// account joins the campaign's project group). Because returnTo is set, the
-// usual invite-instructions page and campaign redirect are skipped and the
-// user goes straight back to Workspaces to sign in and join the team.
-// If registration falls back to the email-verification flow, Email
-// Verification and Login offer "Continue to TDEI Workspaces" instead.
+// Sends people back to TDEI Workspaces after they sign up from a team invite.
 //
-// The link is kept in localStorage, not sessionStorage, because email
-// verification often finishes in another tab. Only Workspaces origins are
-// accepted, so this can't be used as an open redirect.
+// Workspaces opens /register?code=<campaign code>&returnTo=<its invite link>.
+// The code makes it a referral sign-up (no email check, and they join the
+// project group). Because returnTo is set, we skip the usual instructions page
+// and send them straight back to Workspaces to sign in and join the team.
+// If they end up on the email check instead, Email Verification and Login
+// show a "Continue to TDEI Workspaces" button.
+//
+// We keep the link in localStorage because the email check often finishes in
+// another tab. Only Workspaces addresses are allowed, so nobody can use this
+// to redirect people to some other site.
 
 export const WORKSPACES_RETURN_KEY = "workspacesReturnTo";
 export const WORKSPACES_RETURN_TTL_MS = 24 * 60 * 60 * 1000;
 
-// The Workspaces origins a returnTo may point at: REACT_APP_TDEI_WORKSPACE_URL,
-// plus any in REACT_APP_WORKSPACES_RETURN_ORIGINS (comma separated; e.g. a
-// local Workspaces at http://localhost:3000 during development).
+// The Workspaces addresses we'll send people back to: REACT_APP_TDEI_WORKSPACE_URL,
+// plus any listed in REACT_APP_WORKSPACES_RETURN_ORIGINS (comma separated, for
+// example http://localhost:3000 for local testing).
 export function workspacesReturnOrigins(
   workspaceUrl = process.env.REACT_APP_TDEI_WORKSPACE_URL,
   extraOrigins = process.env.REACT_APP_WORKSPACES_RETURN_ORIGINS
@@ -30,13 +29,13 @@ export function workspacesReturnOrigins(
         origins.push(origin);
       }
     } catch {
-      // Not a URL; skip it.
+      // Not a valid address; skip it.
     }
   }
   return origins;
 }
 
-// The returnTo as a full URL when it points at Workspaces, else null.
+// Returns the full link if it points to Workspaces, otherwise null.
 export function safeWorkspacesReturnTo(value, origins = workspacesReturnOrigins()) {
   if (!value || typeof value !== "string") return null;
 
@@ -59,7 +58,7 @@ export function rememberWorkspacesReturnTo(url, now = Date.now()) {
       JSON.stringify({ url, expiresAt: now + WORKSPACES_RETURN_TTL_MS })
     );
   } catch {
-    // Storage blocked: the link still works within this page.
+    // Storage is blocked; the link still works on this page.
   }
 }
 
@@ -71,7 +70,7 @@ export function readWorkspacesReturnTo(origins = workspacesReturnOrigins(), now 
       return safeWorkspacesReturnTo(stored.url, origins);
     }
   } catch {
-    // Missing or malformed; fall through.
+    // Nothing saved, or it's broken.
   }
   return null;
 }
@@ -84,7 +83,7 @@ export function clearWorkspacesReturnTo() {
   }
 }
 
-// Leaves the portal for the Workspaces invite. A function so tests can stub it.
+// Goes back to the Workspaces invite. Kept as its own function so tests can fake it.
 export function goToWorkspaces(url) {
   clearWorkspacesReturnTo();
   window.location.replace(url);

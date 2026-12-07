@@ -56,8 +56,8 @@ const Register = () => {
     : "";
 
 
-  // From a TDEI Workspaces team invite: where to send the user once their
-  // account is ready. Registration itself stays a plain sign-up.
+  // If they came from a Workspaces team invite, this is where we send them
+  // once their account is ready.
   const workspacesReturnTo = useMemo(
     () => (isShareDatasetFlow ? null : safeWorkspacesReturnTo(searchParams.get("returnTo"))),
     [isShareDatasetFlow, searchParams]
@@ -150,8 +150,8 @@ const Register = () => {
       // Branch based on presence of instructions_url
       const hasInviteFlow = SHOW_REFERRALS && (instructionsUrl || oneTimeToken);
       if (hasInviteFlow && workspacesReturnTo) {
-        // From a Workspaces team invite: skip the campaign's instructions and
-        // redirect, and go back to the invite to sign in and join the team.
+        // Came from a Workspaces team invite: skip the usual instructions page
+        // and go straight back to Workspaces to sign in and join the team.
         sessionStorage.removeItem("referralCode");
         goToWorkspaces(workspacesReturnTo);
         return;

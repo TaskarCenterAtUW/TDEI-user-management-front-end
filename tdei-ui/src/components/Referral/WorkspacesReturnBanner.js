@@ -2,8 +2,9 @@ import React from "react";
 import styles from "./ReferralBanner.module.css";
 import { clearWorkspacesReturnTo } from "../../utils/workspacesReturn";
 
-// Shown on Register, Email Verification and Login to someone who came from a
-// TDEI Workspaces team invite. With showContinue, offers the way back.
+// Banner for people who came from a TDEI Workspaces team invite.
+// Shown on Register, Email Verification and Login. On the last two it also
+// has a button to go back to Workspaces.
 export default function WorkspacesReturnBanner({ returnTo, context = "register" }) {
   if (!returnTo) return null;
 

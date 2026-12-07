@@ -10,7 +10,7 @@ import { readWorkspacesReturnTo, safeWorkspacesReturnTo } from "../../utils/work
 const EmailVerification = () => {
     const location = useLocation();
     const {actionText, email, workspacesReturnTo: returnFromState } = location.state || {};
-    // Someone registering from a TDEI Workspaces team invite goes back there.
+    // If they came from a Workspaces team invite, offer the way back.
     const workspacesReturnTo = safeWorkspacesReturnTo(returnFromState) || readWorkspacesReturnTo();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);

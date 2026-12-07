@@ -47,8 +47,8 @@ const LoginPage = () => {
   });
 
   const codeFromUrl = (searchParams.get("code") || "").trim();
-  // Someone who registered from a TDEI Workspaces team invite and came back
-  // here (e.g. from the email verification link) is offered the way back.
+  // If they signed up from a Workspaces team invite and ended up here
+  // (for example from the email link), offer the way back.
   const workspacesReturnTo = React.useMemo(() => readWorkspacesReturnTo(), []);
   const isShareDatasetFlow = !!shareDatasetMatch;
   const shareDatasetPath = isShareDatasetFlow
