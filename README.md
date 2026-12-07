@@ -26,21 +26,19 @@ REACT_APP_MAP_KEY = <Map API Key for mapbox>
 REACT_APP_OSM_URL = <gateway URL for TDEI APIs>
 REACT_APP_ADMIN_EMAIL = <Admin email>
 REACT_APP_TDEI_WORKSPACE_URL = <TDEI Workspace URL>
+# Optional: more Workspaces origins that /register?returnTo= may send users
+# back to, comma separated (e.g. http://localhost:3000 for local Workspaces).
+REACT_APP_WORKSPACES_RETURN_ORIGINS = <origin>,<origin>
 ```
 
-## Deployment
+### Sign-up from a Workspaces team invite
 
-When a pull request (PR) is merged, the application is automatically deployed based on the target branch:
-
-- **`dev` branch**: Deploys the application to the **Development** environment.
-- **`stage` branch**: Deploys the application to the **Staging** environment.
-- **`main` branch**: Deploys the application to the **Production** environment.
-
-Deployment workflows are managed via GitHub Actions, defined within the `.github/workflows` directory.
-
-
-## For changing brand color and font
-
-- Go to /tdei-ui/src/index.css
-- Colors: Find --primary-color defined in the root.  Adjust --primary-color and other relative shades.
-- Font: Import font family. Find --primary-font-family defined in the root and change the font name for primary and secondary font.  
+TDEI Workspaces sends a signed-out person who scanned a team invite QR to
+`/register?code=<campaign code>&returnTo=<Workspaces /join link>`. The code
+makes it a referral registration (no email verification; the account joins the
+campaign's project group). Because `returnTo` is set, the campaign's
+instructions page and redirect are skipped: the user goes straight back to the
+Workspaces invite to sign in and click Join Team. If registration falls back to
+email verification, Email Verification and Login offer "Continue to TDEI
+Workspaces" (the link is remembered for 24 hours). Only
+`REACT_APP_TDEI_WORKSPACE_URL`'s origin (and any listed above) is accepted.

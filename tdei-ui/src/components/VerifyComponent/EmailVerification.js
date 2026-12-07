@@ -4,10 +4,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import style from "./style.module.css";
 import ResponseToast from "../ToastMessage/ResponseToast";
+import WorkspacesReturnBanner from "../Referral/WorkspacesReturnBanner";
+import { readWorkspacesReturnTo, safeWorkspacesReturnTo } from "../../utils/workspacesReturn";
 
 const EmailVerification = () => {
     const location = useLocation();
-    const {actionText, email } = location.state || {};
+    const {actionText, email, workspacesReturnTo: returnFromState } = location.state || {};
+    // If they came from a Workspaces team invite, offer the way back.
+    const workspacesReturnTo = safeWorkspacesReturnTo(returnFromState) || readWorkspacesReturnTo();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [maskedEmail, setMaskedEmail] = useState("");
@@ -64,6 +68,7 @@ const EmailVerification = () => {
                             <p>
                             {actionText}
                             </p>
+                            <WorkspacesReturnBanner returnTo={workspacesReturnTo} context="verify" />
                             Didn’t receive an email?{"   "}
                             <Button
                                 variant="link"
