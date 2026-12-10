@@ -273,7 +273,7 @@ export function mount(element, options = {}) {
   /* ═════════════ steps ═════════════ */
   const GROUPS = [['start', 'Anchor dataset'], ['join', 'Snap Nodes'], ['dup', 'Remove duplicate Edges'], ['link', 'Connect Edges'], ['other', 'Adjacent entities & Zones']];
   const R = 0.5; // published default proximity
-  // Wording follows the OpenSidewalks Schema 0.3 (github.com/OpenSidewalks/OpenSidewalks-Schema, branch OSW0.3).
+  // Wording follows the OpenSidewalks Schema 0.4 (github.com/OpenSidewalks/OpenSidewalks-Schema, branch OSW0.4).
   // `osw` is the schema rule or definition each case relates to; it is shown in the case's info panel.
   const STEPS = [
     {
@@ -332,10 +332,10 @@ export function mount(element, options = {}) {
       q: 'Snap motor vehicle road Nodes that are up to', ex: [0.3, 1, 2.5], rec: R
     },
     {
-      id: 's_other', noun: 'other-type Edge', g: 'join', kind: 'dist', draw: 'ends', a: 'other', name: 'Other Edge Nodes', sub: 'Edges of a type OSW 0.3 does not define',
-      title: 'Two Edges of a type OSW 0.3 doesn’t define end close to each other. Snap their end Nodes?',
+      id: 's_other', noun: 'other-type Edge', g: 'join', kind: 'dist', draw: 'ends', a: 'other', name: 'Other Edge Nodes', sub: 'Edges of a type OSW 0.4 does not define',
+      title: 'Two Edges of a type OSW 0.4 doesn’t define end close to each other. Snap their end Nodes?',
       lead: 'For example highway=cycleway, highway=path, or a custom Edge a dataset carries. Their Nodes only snap to Nodes on other such Edges.',
-      osw: 'OSW 0.3 allows custom entities beyond its defined types. The union groups every Edge that is none of the defined types as “other”.',
+      osw: 'OSW 0.4 allows custom entities beyond its defined types. The union groups every Edge that is none of the defined types as “other”.',
       q: 'Snap other-type Edge Nodes that are up to', ex: [0.3, 1, 2.5], rec: R
     },
     {
@@ -395,10 +395,10 @@ export function mount(element, options = {}) {
       q: 'Remove a duplicate Living Street Edge when it is within', ex: [0.3, 1, 2.5, { d: 0.3, share: 0.6 }], rec: R, ov: 0.8
     },
     {
-      id: 'd_other', noun: 'other-type', g: 'dup', kind: 'dist', draw: 'dup', a: 'other', name: 'Duplicate other Edges', sub: 'Edges of a type OSW 0.3 does not define',
-      title: 'The same Edge of a type OSW 0.3 doesn’t define is mapped twice. Remove the duplicate?',
+      id: 'd_other', noun: 'other-type', g: 'dup', kind: 'dist', draw: 'dup', a: 'other', name: 'Duplicate other Edges', sub: 'Edges of a type OSW 0.4 does not define',
+      title: 'The same Edge of a type OSW 0.4 doesn’t define is mapped twice. Remove the duplicate?',
       lead: 'For example a cycleway or a custom Edge mapped in both datasets. An Edge counts as a duplicate only when both conditions hold: it lies within the distance, and at least the overlap share of its length runs alongside. It is removed whole or kept whole, never cut.',
-      osw: 'Custom entities sit outside the OSW 0.3 types; the union groups them as “other”.',
+      osw: 'Custom entities sit outside the OSW 0.4 types; the union groups them as “other”.',
       q: 'Remove a duplicate other-type Edge when it is within', ex: [0.3, 1, 2.5, { d: 0.3, share: 0.6 }], rec: R, ov: 0.8
     },
     {
@@ -519,7 +519,7 @@ export function mount(element, options = {}) {
     d_crossing: 'dedup_edge_crossing', d_road: 'dedup_edge_road', d_living: 'dedup_edge_living_street', d_other: 'dedup_edge_other',
     c_road: 'connect_crossing_road', c_sidewalk: 'connect_crossing_sidewalk', c_living: 'connect_crossing_living_street', c_t_living: 'connect_living_street_living_street', c_crossing: 'connect_crossing_crossing'
   };
-  /* The Footway family (OSW 0.3): Sidewalk, Footway (plain), Pedestrian Road, Steps.
+  /* The Footway family (OSW 0.4): Sidewalk, Footway (plain), Pedestrian Road, Steps.
      Each has its own case on screen and its own rule in the configuration.
      Sidewalk, Pedestrian Road and Steps have exact matches; plain Footway does not (union 5.0 has no
      "highway=footway with no footway=* subtag" match), so the rule that includes Footway uses the union's
@@ -537,7 +537,7 @@ export function mount(element, options = {}) {
      _id, _u_id, _v_id, _w_id and ext:union_* are set by the union and can't be used. */
   const NODE_KEYS = ['barrier', 'kerb', 'tactile_paving'];
   const EDGE_KEYS = ['highway', 'footway', 'name', 'description', 'surface', 'width', 'incline', 'length', 'foot', 'service', 'tactile_paving', 'crossing:markings', 'step_count', 'climb', 'building', 'opening_hours'];
-  // Allowed values from the OSW 0.3 JSON schema; numbers and free text get a hint instead of a list.
+  // Allowed values from the OSW 0.4 JSON schema; numbers and free text get a hint instead of a list.
   const KEY_VALUES = {
     barrier: ['kerb'], kerb: ['lowered', 'raised', 'flush', 'rolled'], tactile_paving: ['yes', 'no', 'contrasted', 'primitive'],
     'crossing:markings': ['yes', 'no', 'surface', 'lines', 'lines:paired', 'dashes', 'dots', 'zebra', 'zebra:double', 'zebra:paired', 'zebra:bicolour', 'ladder', 'skewed', 'ladder:paired', 'ladder:skewed', 'rainbow', 'lines:rainbow', 'zebra:rainbow', 'pictograms'],
@@ -614,14 +614,14 @@ export function mount(element, options = {}) {
   function tagAdvice(id, i) {
     const [k0, v0] = tagRows(id)[i] || ['', ''], k = (k0 || '').trim(), v = (v0 || '').trim();
     if (!k || !v || tagIssue(id, i)) return '';
-    if (KEY_VALUES[k] && !KEY_VALUES[k].includes(v)) return `Not an OSW 0.3 value for ${k}. It is still written as you typed it.`;
-    if (['width', 'incline', 'length'].includes(k) && isNaN(+v)) return `OSW 0.3 expects a number for ${k}.`;
-    if (k === 'step_count' && !/^\d+$/.test(v)) return 'OSW 0.3 expects a whole number for step_count.';
+    if (KEY_VALUES[k] && !KEY_VALUES[k].includes(v)) return `Not an OSW 0.4 value for ${k}. It is still written as you typed it.`;
+    if (['width', 'incline', 'length'].includes(k) && isNaN(+v)) return `OSW 0.4 expects a number for ${k}.`;
+    if (k === 'step_count' && !/^\d+$/.test(v)) return 'OSW 0.4 expects a whole number for step_count.';
     const node = lside(id) === 'n', mine = node ? NODE_KEYS : EDGE_KEYS, other = node ? EDGE_KEYS : NODE_KEYS;
     if (!node && (k === 'highway' || k === 'footway')) return `Replaces the ${k} the connector copies from the approaching Edge.`;
     if (!k.startsWith('ext:') && !mine.includes(k)) return other.includes(k)
       ? `${k} is an OSW ${node ? 'Edge' : 'Node'} field, not a${node ? ' Node' : 'n Edge'} field, so here it is written as ext:${k}.`
-      : `OSW 0.3 doesn’t define ${k} on a${node ? ' Node' : 'n Edge'}, so it is written as ext:${k}.`;
+      : `OSW 0.4 doesn’t define ${k} on a${node ? ' Node' : 'n Edge'}, so it is written as ext:${k}.`;
     return '';
   }
   function validTags(id) { const o = {}; tagRows(id).forEach(([k, v], i) => { if ((k || '').trim() && !tagIssue(id, i)) o[k.trim()] = v.trim(); }); return o; }
@@ -986,7 +986,7 @@ export function mount(element, options = {}) {
   function infoHTML(s) {
     const recTxt = s.kind === 'choice' ? esc(dsFull(1)) : s.kind === 'yesno' ? (s.rec ? 'Yes' : 'No') : s.kind === 'pct' ? Math.round(s.rec * 100) + ' %' + ('lpx' in s ? ` within ${s.lpx} m` : '') : s.rec + ' m' + ('ov' in s ? `, ${Math.round(s.ov * 100)} % alongside, 30° at most` : '') + (s.g === 'join' ? ', Merge fields' : '');
     const range = s.kind === 'dist' ? '0 to 5 m (0 turns it off)' + ('ov' in s ? ', above 0 up to 100 % alongside, above 0° up to 90°' : '') : s.kind === 'pct' ? 'above 0 up to 100 %' + ('lpx' in s ? ', distance above 0 up to 5 m' : '') : '';
-    return `<b>${esc(s.title)}</b><span>${s.lead}</span>${s.osw ? `<span class="oswref"><span class="osw-tag">OSW 0.3</span>${esc(s.osw)}</span>` : ''}<span class="note">Recommended: ${recTxt}${range ? ` · Allowed: ${range}` : ''}${s.sub ? ` · Applies to: ${esc(s.sub)}` : ''}${OWNER[s.id] && !OWNER[s.id].keep ? ` · Rule name in the run report: <code>${OWNER[s.id].rule.name}</code>` : ''}</span>`;
+    return `<b>${esc(s.title)}</b><span>${s.lead}</span>${s.osw ? `<span class="oswref"><span class="osw-tag">OSW 0.4</span>${esc(s.osw)}</span>` : ''}<span class="note">Recommended: ${recTxt}${range ? ` · Allowed: ${range}` : ''}${s.sub ? ` · Applies to: ${esc(s.sub)}` : ''}${OWNER[s.id] && !OWNER[s.id].keep ? ` · Rule name in the run report: <code>${OWNER[s.id].rule.name}</code>` : ''}</span>`;
   }
   function keyOptions(L, i) { const used = tagRows(L).map(([k], j) => j !== i ? (k || '').trim() : '').filter(Boolean); return sideCtx(L).keys.filter(k => !used.includes(k)); }
   function valueOptions(k) { return KEY_VALUES[(k || '').trim()] || []; }

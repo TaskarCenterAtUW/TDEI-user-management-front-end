@@ -302,7 +302,7 @@ export default function VerticalStepper({ stepsData, onStepsComplete,currentStep
     const schemaVersion = dataset_detail.schema_version;
     const custom_metadata = dataset_detail.custom_metadata;
     const schemaVersionMapping = {
-      osw: ["v0.3"],
+      osw: ["v0.4"],
       flex: ["v2.0"],
       pathways: ["v1.0"],
     };
