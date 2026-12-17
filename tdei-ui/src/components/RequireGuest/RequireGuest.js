@@ -4,8 +4,6 @@ import { useAuth } from "../../hooks/useAuth";
 import { SHOW_REFERRALS, buildShareDatasetPath } from "../../utils";
 import { goToWorkspaces, safeWorkspacesReturnTo } from "../../utils/workspacesReturn";
 
-// Sends a signed-in user from a Workspaces team invite straight back to the
-// invite, the same place "Sign in" on Register sends them.
 const ReturnToWorkspaces = ({ url }) => {
   React.useEffect(() => {
     goToWorkspaces(url);
@@ -52,8 +50,7 @@ const RequireGuest = () => {
         );
       }
 
-    // A Workspaces team invite goes back to Workspaces, which joins the team.
-    // Don't turn its code into a referral join or a mobile app handoff here.
+    // Team invites go back to Workspaces, which handles the join.
     const workspacesReturnTo = safeWorkspacesReturnTo(searchParams.get("returnTo"));
     if (workspacesReturnTo) {
       return <ReturnToWorkspaces url={workspacesReturnTo} />;

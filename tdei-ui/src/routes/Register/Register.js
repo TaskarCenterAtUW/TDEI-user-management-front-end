@@ -233,8 +233,7 @@ const Register = () => {
                     <a
                       className="tdei-primary-link"
                       href={workspacesReturnTo}
-                      // Workspaces joins the team, so don't leave the campaign code
-                      // behind for a later portal sign-in to treat as a referral.
+                      // clear the team code so a later portal sign-in doesn't treat it as a referral
                       onClick={() => sessionStorage.removeItem("referralCode")}
                     >
                       Sign in
