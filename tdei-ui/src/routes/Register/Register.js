@@ -230,7 +230,12 @@ const Register = () => {
                 <div className="mb-3">
                   Already have an account?{" "}
                   {workspacesReturnTo ? (
-                    <a className="tdei-primary-link" href={workspacesReturnTo}>
+                    <a
+                      className="tdei-primary-link"
+                      href={workspacesReturnTo}
+                      // clear the team code so a later portal sign-in doesn't treat it as a referral
+                      onClick={() => sessionStorage.removeItem("referralCode")}
+                    >
                       Sign in
                     </a>
                   ) : (

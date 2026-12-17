@@ -8,6 +8,8 @@ import {
   workspacesReturnOrigins,
 } from "./workspacesReturn";
 
+jest.mock("./constant", () => ({ ENABLE_WORKSPACES_TEAM_INVITE: true }));
+
 const ORIGINS = ["https://workspaces-dev.example", "http://localhost:3000"];
 const INVITE = "https://workspaces-dev.example/join/1726?team=111&code=ALPL-RV8-JCF-CA";
 
@@ -63,5 +65,18 @@ describe("remembered return link", () => {
   it("ignores a malformed value", () => {
     localStorage.setItem(WORKSPACES_RETURN_KEY, "{not json");
     expect(readWorkspacesReturnTo(ORIGINS)).toBeNull();
+  });
+});
+
+describe("when ENABLE_WORKSPACES_TEAM_INVITE is off", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("accepts no return link, even a Workspaces one", () => {
+    expect(safeWorkspacesReturnTo(INVITE, ORIGINS, false)).toBeNull();
+  });
+
+  it("ignores a saved return link", () => {
+    rememberWorkspacesReturnTo(INVITE, 1000);
+    expect(readWorkspacesReturnTo(ORIGINS, 2000, false)).toBeNull();
   });
 });
