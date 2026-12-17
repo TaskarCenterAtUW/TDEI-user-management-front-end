@@ -17,6 +17,8 @@ import { buildShareDatasetAuthPath, buildShareDatasetPath, DEFAULT_SHARE_REFERRA
 import useReferralSignIn from "../../hooks/referrals/useReferralSignIn";
 import { saveAuthTokensFromPromo } from '../../utils/helper';
 import bannerStyles from "../../components/Referral/ReferralBanner.module.css";
+import WorkspacesReturnBanner from "../../components/Referral/WorkspacesReturnBanner";
+import { readWorkspacesReturnTo } from "../../utils/workspacesReturn";
 
 const ENABLE_PASSWORD_LOGIN = false;
 
@@ -45,6 +47,9 @@ const LoginPage = () => {
   });
 
   const codeFromUrl = (searchParams.get("code") || "").trim();
+  // If they signed up from a Workspaces team invite and ended up here
+  // (for example from the email link), offer the way back.
+  const workspacesReturnTo = React.useMemo(() => readWorkspacesReturnTo(), []);
   const isShareDatasetFlow = !!shareDatasetMatch;
   const shareDatasetPath = isShareDatasetFlow
     ? buildShareDatasetPath(
@@ -180,6 +185,9 @@ const LoginPage = () => {
                 )}
                 {SHOW_REFERRALS && referralCode && !isShareDatasetFlow && (
                   <ReferralBanner code={referralCode} context="login" />
+                )}
+                {!isShareDatasetFlow && !referralCode && (
+                  <WorkspacesReturnBanner returnTo={workspacesReturnTo} context="login" />
                 )}
                 <h1 className={style.loginTitle}>Welcome!</h1>
                 <div className={style.loginSubTitle}>
