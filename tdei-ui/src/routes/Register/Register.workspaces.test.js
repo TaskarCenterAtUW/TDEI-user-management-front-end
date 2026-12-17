@@ -48,6 +48,7 @@ describe("Register from a Workspaces team invite", () => {
   beforeEach(() => {
     process.env.REACT_APP_TDEI_WORKSPACE_URL = "https://workspaces-dev.example";
     localStorage.clear();
+    sessionStorage.clear();
     axios.post.mockReset();
     goToWorkspaces.mockReset();
   });
@@ -63,6 +64,17 @@ describe("Register from a Workspaces team invite", () => {
     expect(screen.getByText(/joining a workspaces team/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", INVITE);
     expect(JSON.parse(localStorage.getItem("workspacesReturnTo")).url).toBe(INVITE);
+  });
+
+  it("clears the campaign code when Sign in goes back to Workspaces", () => {
+    renderAt(FROM_INVITE);
+    expect(sessionStorage.getItem("referralCode")).toBe(CODE);
+
+    const signIn = screen.getByRole("link", { name: "Sign in" });
+    signIn.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(signIn);
+
+    expect(sessionStorage.getItem("referralCode")).toBeNull();
   });
 
   it("registers with the campaign code, then skips the instructions and goes back to Workspaces", async () => {
