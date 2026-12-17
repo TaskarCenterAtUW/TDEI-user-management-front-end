@@ -8,6 +8,13 @@ jest.mock("referral-codes", () => ({}));
 
 let mockUser = null;
 jest.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ user: mockUser }) }));
+let mockTeamInvite = true;
+jest.mock("../../utils/constant", () => ({
+  ...jest.requireActual("../../utils/constant"),
+  get ENABLE_WORKSPACES_TEAM_INVITE() {
+    return mockTeamInvite;
+  },
+}));
 jest.mock("../../utils/workspacesReturn", () => ({
   ...jest.requireActual("../../utils/workspacesReturn"),
   goToWorkspaces: jest.fn(),
@@ -42,6 +49,7 @@ describe("RequireGuest", () => {
     process.env.REACT_APP_TDEI_WORKSPACE_URL = "https://workspaces-dev.example";
     goToWorkspaces.mockReset();
     mockUser = { name: "Ada" };
+    mockTeamInvite = true;
   });
 
   afterAll(() => {
@@ -64,6 +72,14 @@ describe("RequireGuest", () => {
 
   it("treats a returnTo that isn't Workspaces as a plain referral link", () => {
     renderAt(`/register?code=${CODE}&returnTo=${encodeURIComponent("https://evil.example/join/1")}`);
+
+    expect(screen.getByText(`home ${CODE}`)).toBeInTheDocument();
+    expect(goToWorkspaces).not.toHaveBeenCalled();
+  });
+
+  it("with team invites turned off, treats the invite as a plain referral link", () => {
+    mockTeamInvite = false;
+    renderAt(`/register?code=${CODE}&returnTo=${encodeURIComponent(INVITE)}`);
 
     expect(screen.getByText(`home ${CODE}`)).toBeInTheDocument();
     expect(goToWorkspaces).not.toHaveBeenCalled();

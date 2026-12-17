@@ -10,6 +10,12 @@
 // We keep the link in localStorage because the email check often finishes in
 // another tab. Only Workspaces addresses are allowed, so nobody can use this
 // to redirect people to some other site.
+//
+// All of this is behind ENABLE_WORKSPACES_TEAM_INVITE in constant.js. When it
+// is off, no return link is ever accepted, so every page acts as if there
+// were no team invite.
+
+import { ENABLE_WORKSPACES_TEAM_INVITE } from "./constant";
 
 export const WORKSPACES_RETURN_KEY = "workspacesReturnTo";
 export const WORKSPACES_RETURN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -36,7 +42,12 @@ export function workspacesReturnOrigins(
 }
 
 // Returns the full link if it points to Workspaces, otherwise null.
-export function safeWorkspacesReturnTo(value, origins = workspacesReturnOrigins()) {
+export function safeWorkspacesReturnTo(
+  value,
+  origins = workspacesReturnOrigins(),
+  enabled = ENABLE_WORKSPACES_TEAM_INVITE
+) {
+  if (!enabled) return null;
   if (!value || typeof value !== "string") return null;
 
   let url;
@@ -62,12 +73,17 @@ export function rememberWorkspacesReturnTo(url, now = Date.now()) {
   }
 }
 
-export function readWorkspacesReturnTo(origins = workspacesReturnOrigins(), now = Date.now()) {
+export function readWorkspacesReturnTo(
+  origins = workspacesReturnOrigins(),
+  now = Date.now(),
+  enabled = ENABLE_WORKSPACES_TEAM_INVITE
+) {
+  if (!enabled) return null;
   try {
     const stored = JSON.parse(localStorage.getItem(WORKSPACES_RETURN_KEY) || "null");
     if (stored && typeof stored.url === "string" && typeof stored.expiresAt === "number"
       && stored.expiresAt > now) {
-      return safeWorkspacesReturnTo(stored.url, origins);
+      return safeWorkspacesReturnTo(stored.url, origins, enabled);
     }
   } catch {
     // Nothing saved, or it's broken.

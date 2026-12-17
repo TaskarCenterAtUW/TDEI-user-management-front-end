@@ -12,6 +12,13 @@ jest.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 jest.mock("../../components/SuccessModal/CustomModal", () => () => null);
 jest.mock("../../components/ToastMessage/ResponseToast", () => () => null);
 jest.mock("../../components/Referral/ReferralBanner", () => ({ code }) => <div>referral banner {code}</div>);
+let mockTeamInvite = true;
+jest.mock("../../utils/constant", () => ({
+  ...jest.requireActual("../../utils/constant"),
+  get ENABLE_WORKSPACES_TEAM_INVITE() {
+    return mockTeamInvite;
+  },
+}));
 jest.mock("../../utils/workspacesReturn", () => ({
   ...jest.requireActual("../../utils/workspacesReturn"),
   goToWorkspaces: jest.fn(),
@@ -49,6 +56,7 @@ describe("Register from a Workspaces team invite", () => {
     process.env.REACT_APP_TDEI_WORKSPACE_URL = "https://workspaces-dev.example";
     localStorage.clear();
     sessionStorage.clear();
+    mockTeamInvite = true;
     axios.post.mockReset();
     goToWorkspaces.mockReset();
   });
@@ -98,6 +106,24 @@ describe("Register from a Workspaces team invite", () => {
     fillAndSubmit();
 
     expect(await screen.findByText("verify page", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(goToWorkspaces).not.toHaveBeenCalled();
+  });
+
+  it("with team invites turned off, treats the invite as a plain referral link", async () => {
+    mockTeamInvite = false;
+    axios.post.mockResolvedValue({ data: { data: {
+      token: "one-time", instructions_url: "https://example.org/how-to", redirect_url: "https://portal.example/app-link"
+    } } });
+    renderAt(FROM_INVITE);
+
+    expect(screen.queryByText(/joining a workspaces team/i)).toBeNull();
+    expect(screen.getByRole("link", { name: "Sign in" }))
+      .toHaveAttribute("href", `/login?code=${encodeURIComponent(CODE)}`);
+    expect(localStorage.getItem("workspacesReturnTo")).toBeNull();
+
+    fillAndSubmit();
+
+    expect(await screen.findByText("instructions page")).toBeInTheDocument();
     expect(goToWorkspaces).not.toHaveBeenCalled();
   });
 
