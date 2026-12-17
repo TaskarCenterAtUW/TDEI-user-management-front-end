@@ -461,7 +461,7 @@ const MyDatasets = () => {
     qualityReport: {
       message: `Are you sure you want to add a quality report job for dataset ${selectedDataset?.metadata?.dataset_detail?.name}?`,
       content:
-        "Adding quality report may take around 10-15 mins of time depending on the size of the dataset. You can find the status in the jobs page.",
+        "Quality report job may take a while depending on the size of the dataset. You can find the status in jobs page.",
       handler: handleCreateQualityReportJob,
       btnlabel: "Generate Quality Report",
       modaltype: "qualityReport",
