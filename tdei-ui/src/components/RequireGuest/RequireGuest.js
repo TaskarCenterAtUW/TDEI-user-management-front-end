@@ -2,6 +2,14 @@ import React from "react";
 import { matchPath, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { SHOW_REFERRALS, buildShareDatasetPath } from "../../utils";
+import { goToWorkspaces, safeWorkspacesReturnTo } from "../../utils/workspacesReturn";
+
+const ReturnToWorkspaces = ({ url }) => {
+  React.useEffect(() => {
+    goToWorkspaces(url);
+  }, [url]);
+  return null;
+};
 
 const RequireGuest = () => {
   const { user } = useAuth();
@@ -41,6 +49,12 @@ const RequireGuest = () => {
           />
         );
       }
+
+    // Team invites go back to Workspaces, which handles the join.
+    const workspacesReturnTo = safeWorkspacesReturnTo(searchParams.get("returnTo"));
+    if (workspacesReturnTo) {
+      return <ReturnToWorkspaces url={workspacesReturnTo} />;
+    }
 
     const to = (location.state && location.state.from) || "/";
     if (SHOW_REFERRALS && referralCode) {

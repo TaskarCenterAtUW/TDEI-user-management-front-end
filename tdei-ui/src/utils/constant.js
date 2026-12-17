@@ -138,6 +138,9 @@ export const SAMPLE_SPATIAL_JOIN = {
 
 export const ENABLE_UNION_ENTITY_FILTERS = true;
 
+// Off for now: team invite links from Workspaces act like plain referral links.
+export const ENABLE_WORKSPACES_TEAM_INVITE = false;
+
 export const UNION_ENTITY_FILTERS_SAMPLE = {
   edge: {
     filters: [
