@@ -7,7 +7,7 @@ const SchemaVersionDropdown = ({ field, form, onChange, schemaVersion, dataType 
   const options = useMemo(() => {
     if (dataType === "osw") {
       return [
-        { value: "v0.3", label: "v0.3" },                
+        { value: "v0.4", label: "v0.4" },
       ];
     }
     if (dataType === "pathways") {
@@ -17,7 +17,7 @@ const SchemaVersionDropdown = ({ field, form, onChange, schemaVersion, dataType 
       return [{ value: "v2.0", label: "v2.0" }];
     }
     return [
-      { value: "v0.3", label: "v0.3" },
+      { value: "v0.4", label: "v0.4" },
     ];
   }, [dataType]);
 
@@ -26,8 +26,8 @@ const SchemaVersionDropdown = ({ field, form, onChange, schemaVersion, dataType 
   useEffect(() => {
     if (schemaVersion !== undefined && schemaVersion !== null) {
       const selectedOption = options.find((option) => option.value === schemaVersion);
-      // If schemaVersion is v0.2 for existing datasets, it will still be found and displayed,
-      // even though that option is disabled.
+      // An older version (e.g. v0.3) is not in the options, so the field starts empty
+      // and the user picks v0.4 from the dropdown.
       setCurrentValue(selectedOption ?? "");
     } else {
       setCurrentValue(null);
